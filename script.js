@@ -1,0 +1,144 @@
+"use strict";
+
+(function () {
+  const pacificParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+  const dateParts = Object.fromEntries(pacificParts.map((part) => [part.type, part.value]));
+  const pacificDate = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  const isPostShow = pacificDate >= "2027-01-10";
+
+  document.documentElement.dataset.showState = isPostShow ? "post" : "ces";
+
+  document.querySelectorAll("[data-copy-ces]").forEach((element) => {
+    const copy = isPostShow ? element.dataset.copyPost : element.dataset.copyCes;
+    if (copy) element.textContent = copy;
+  });
+
+  if (isPostShow) {
+    const postDescription = "See a robot, a humanoid and a person run on one Physical AI brain, as shown at CES 2027. Book a site visit or a video call.";
+    document.querySelector('meta[name="description"]').content = postDescription;
+    document.querySelector('meta[property="og:description"]').content = postDescription;
+    document.querySelector('meta[name="twitter:description"]').content = postDescription;
+
+    const structuredData = document.getElementById("structured-data");
+    const schema = JSON.parse(structuredData.textContent);
+    schema["@graph"] = schema["@graph"].filter((item) => item["@type"] !== "Event");
+    structuredData.textContent = JSON.stringify(schema);
+
+    document.querySelectorAll("[data-day-select]").forEach((preferredDay) => {
+      preferredDay.required = false;
+      preferredDay.disabled = true;
+    });
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  const track = (event, details) => window.dataLayer.push({ event, ...details });
+
+  const roleSelects = document.querySelectorAll("[data-role-select]");
+  document.querySelectorAll("[data-booking-cta]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const role = link.dataset.role || "";
+      if (role) roleSelects.forEach((select) => { select.value = role; });
+      track("book_slot_click", {
+        position: link.dataset.position || "unknown",
+        role
+      });
+      if (role) track("role_row_click", { role });
+    });
+  });
+
+  const audienceCarousel = document.getElementById("audience-carousel");
+  const audienceControls = document.querySelector(".audience-carousel-controls");
+  if (audienceCarousel && audienceControls) {
+    const previousButton = audienceControls.querySelector(".audience-carousel-prev");
+    const nextButton = audienceControls.querySelector(".audience-carousel-next");
+    const updateAudienceControls = () => {
+      const maxScroll = audienceCarousel.scrollWidth - audienceCarousel.clientWidth;
+      audienceControls.hidden = maxScroll <= 1;
+      previousButton.disabled = audienceCarousel.scrollLeft <= 1;
+      nextButton.disabled = audienceCarousel.scrollLeft >= maxScroll - 1;
+    };
+    const scrollAudienceCards = (direction) => {
+      const firstCard = audienceCarousel.querySelector(".audience-card");
+      if (!firstCard) return;
+
+      const gap = parseFloat(window.getComputedStyle(audienceCarousel).columnGap) || 0;
+      const maxScroll = audienceCarousel.scrollWidth - audienceCarousel.clientWidth;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      const left = Math.max(0, Math.min(maxScroll, audienceCarousel.scrollLeft + direction * step));
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      audienceCarousel.scrollTo({ left, behavior });
+    };
+
+    previousButton.addEventListener("click", () => scrollAudienceCards(-1));
+    nextButton.addEventListener("click", () => scrollAudienceCards(1));
+    audienceCarousel.addEventListener("scroll", updateAudienceControls, { passive: true });
+    window.addEventListener("resize", updateAudienceControls);
+    updateAudienceControls();
+  }
+
+  const trackingFields = {
+    source: "utm_source",
+    medium: "utm_medium",
+    campaign: "utm_campaign"
+  };
+  const query = new URLSearchParams(window.location.search);
+
+  document.querySelectorAll("[data-booking-form]").forEach((bookingForm) => {
+    const position = bookingForm.dataset.position || "unknown";
+    const bookingButton = bookingForm.querySelector(".form-submit");
+    const bookingStatus = bookingForm.querySelector(".form-status");
+
+    Object.entries(trackingFields).forEach(([fieldName, queryName]) => {
+      const field = bookingForm.elements[fieldName];
+      if (field) field.value = query.get(queryName) || "";
+    });
+
+    bookingButton.disabled = false;
+    bookingForm.addEventListener("focusin", () => {
+      track("form_start", { position });
+    }, { once: true });
+
+    bookingForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!bookingForm.reportValidity()) return;
+
+      const dayField = bookingForm.elements.preferred_day;
+      track("form_submit", {
+        position,
+        role: bookingForm.elements.role.value,
+        preferred_day: dayField ? dayField.value : "",
+        destination: "not_configured"
+      });
+      bookingStatus.textContent = "Online booking is not connected yet. Please email marketing@novushitech.com to arrange your meeting.";
+    });
+  });
+
+  const videoCallForm = document.getElementById("video-call-form");
+  const videoCallStatus = videoCallForm.querySelector(".video-call-status");
+  videoCallForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!videoCallForm.reportValidity()) return;
+
+    const email = videoCallForm.elements.email.value;
+    const subject = encodeURIComponent("CES 2027 video call request");
+    const body = encodeURIComponent(`Please arrange a video call. My work email is ${email}.`);
+    videoCallStatus.textContent = "Your email app will open to send this request.";
+    window.location.href = `mailto:marketing@novushitech.com?subject=${subject}&body=${body}`;
+  });
+
+  const cesSection = document.getElementById("at-ces");
+  if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver((entries, observer) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        track("section_2_reached", {});
+        observer.disconnect();
+      }
+    }, { threshold: 0.2 });
+    sectionObserver.observe(cesSection);
+  }
+})();
