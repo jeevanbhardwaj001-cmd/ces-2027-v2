@@ -107,14 +107,47 @@
       event.preventDefault();
       if (!bookingForm.reportValidity()) return;
 
-      const dayField = bookingForm.elements.preferred_day;
-      track("form_submit", {
-        position,
-        role: bookingForm.elements.role.value,
-        preferred_day: dayField ? dayField.value : "",
-        destination: "not_configured"
-      });
-      bookingStatus.textContent = "Online booking is not connected yet. Please email marketing@novushitech.com to arrange your meeting.";
+      const endpoint = bookingForm.dataset.endpoint;
+      if (!endpoint) {
+        bookingStatus.textContent = "Online booking is not configured. Please email marketing@novushitech.com to arrange your meeting.";
+        return;
+      }
+
+      bookingButton.disabled = true;
+      bookingStatus.style.color = "var(--body)";
+      bookingStatus.textContent = "Sending your booking request...";
+
+      fetch(endpoint, {
+        method: "POST",
+        body: new FormData(bookingForm),
+        headers: { Accept: "application/json" }
+      })
+        .then(async (response) => {
+          const result = await response.json();
+          if (!response.ok || !result.ok) {
+            throw new Error(result.message || "The booking request could not be saved.");
+          }
+
+          const dayField = bookingForm.elements.preferred_day;
+          track("form_submit", {
+            position,
+            role: bookingForm.elements.role.value,
+            preferred_day: dayField ? dayField.value : "",
+            destination: "google_apps_script"
+          });
+
+          const destination = new URL("thank-you.html", window.location.href);
+          if (dayField && dayField.value) {
+            destination.searchParams.set("day", dayField.value);
+          }
+          window.location.assign(destination.href);
+        })
+        .catch((error) => {
+          console.error("Could not submit the booking request.", error);
+          bookingStatus.style.color = "#9d2929";
+          bookingStatus.textContent = "We couldn't send your request. Please try again or email marketing@novushitech.com.";
+          bookingButton.disabled = false;
+        });
     });
   });
 
