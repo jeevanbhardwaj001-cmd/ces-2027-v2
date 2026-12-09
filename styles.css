@@ -69,6 +69,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline
 .nav-links { display: flex; gap: clamp(24px, 4vw, 58px); margin-left: auto; margin-right: 42px; }
 .nav-links a { font-size: 14px; color: var(--navy); transition: color .2s ease; }
 .nav-links a:hover { color: var(--blue-deep); }
+@media (max-width: 767px) {
+  .nav-links { display: none; }
+}
 /* Buttons are defined once, in GLOBAL BUTTON SYSTEM at the end of this file. */
 
 .hero {
@@ -239,7 +242,7 @@ h1, h2, h3, p { margin-top: 0; }
 .note-mark { color: var(--blue-deep); font-size: 19px; }
 .demo-note p { max-width: 680px; margin: 0; color: var(--body); font-size: 14px; line-height: 20px; }
 /* Positional only — all visuals come from the global button system. */
-.demo-note-cta { margin-left: auto; }
+.button.demo-note-cta { min-width: 170px; margin-left: auto; padding-right: 14px; justify-content: space-between; }
 .pill-key { margin: 12px 0 0; color: #71808a; font: 9px/1.5 var(--font-mono); letter-spacing: .04em; }
 .pill-key .tag { margin-right: 6px; vertical-align: middle; }
 
@@ -627,7 +630,7 @@ h1, h2, h3, p { margin-top: 0; }
 .video-call-row { display: flex; gap: 9px; }
 .video-call-row input { flex: 1 1 auto; min-width: 0; }
 /* Positional only — all visuals come from the global button system. */
-.video-call-row button { flex: 0 0 auto; }
+.video-call-row button { flex: 0 0 auto; justify-content: space-between; }
 .video-call-status { min-height: 0; margin: 0; color: var(--body); font-size: 11px; line-height: 16px; }
 .video-call-status:not(:empty) { margin-top: 4px; }
 
@@ -974,7 +977,7 @@ html[data-show-state="post"] [data-ces-only] { display: none !important; }
 .hero-booking .form-field select:hover { border-color: #93adc2; }
 .hero-booking .form-field input:focus,
 .hero-booking .form-field select:focus {
-  background: var(--white);
+  background-color: var(--white);
   border-color: var(--blue);
   outline: 2px solid var(--blue);
   outline-offset: 1px;
@@ -1735,5 +1738,17 @@ body:not(.thank-you-page) .wordmark img {
   body:not(.thank-you-page) .wordmark img {
     filter: none;
   }
+}
+
+.booking-form .form-field select,
+.booking-form .form-field select:focus {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 42px;
+  background-image: url("images/down-arrow.png");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 12px;
+  cursor: pointer;
 }
 
