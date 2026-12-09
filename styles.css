@@ -604,6 +604,7 @@ h1, h2, h3, p { margin-top: 0; }
 .form-field label, .video-call-form label { color: var(--navy); font-size: 12px; font-weight: 600; }
 .form-field input, .form-field select, .video-call-form input {
   width: 100%;
+  height: 47px;
   min-height: 47px;
   padding: 0 12px;
   border: 1px solid rgba(8,31,58,.2);
@@ -819,8 +820,8 @@ h1, h2, h3, p { margin-top: 0; }
   }
   .proof-categories span {
     width: 100%;
-    min-height: 64px;
-    padding: 12px 10px;
+    min-height: 50px;
+    padding: 8px 10px;
     display: grid;
     place-items: center;
     text-align: center;
@@ -1284,6 +1285,7 @@ html[data-show-state="post"] [data-ces-only] { display: none !important; }
 .hero-booking .form-field input,
 .hero-booking .form-field select {
   min-height: 46px;
+  height: 46px;
   padding: 0 13px;
   font-size: 13px;
   border: 1px solid #9fb3c4;   /* 3.05:1 on white — WCAG 1.4.11 */
@@ -1299,7 +1301,7 @@ html[data-show-state="post"] [data-ces-only] { display: none !important; }
 @media (max-width: 640px) {
   .hero-booking .form-field label { font-size: 12px; }
   .hero-booking .form-field input,
-  .hero-booking .form-field select { min-height: 48px; font-size: 15px; }
+  .hero-booking .form-field select { min-height: 48px; height: 48px; font-size: 15px; }
   .hero-booking .booking-card { padding: 22px 18px; }
   .hero-booking-sub { margin-bottom: 16px; padding-bottom: 14px; }
 }
@@ -1685,6 +1687,7 @@ body:not(.thank-you-page) .wordmark img {
   body:not(.thank-you-page) .hero-booking .form-field input,
   body:not(.thank-you-page) .hero-booking .form-field select {
     min-height: 40px;
+    height: 40px;
   }
   body:not(.thank-you-page) .hero-booking .form-submit {
     min-height: 46px;
