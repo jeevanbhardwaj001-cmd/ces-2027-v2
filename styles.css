@@ -756,7 +756,7 @@ h1, h2, h3, p { margin-top: 0; }
   .event-feature-portrait { height: 350px; }
   .demo-note { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 9px; }
   .demo-note p { grid-column: 2; }
-  .button.demo-note-cta { grid-column: 2; justify-self: start; min-width: 170px; margin: 0; }
+  .button.demo-note-cta { grid-column: 2; justify-self: center; min-width: 170px; margin: 0; }
   .event-replay { padding: 56px 0; }
   .event-replay-inner { grid-template-columns: 1fr; gap: 26px; }
 }
@@ -840,7 +840,7 @@ h1, h2, h3, p { margin-top: 0; }
   .demo-note p { font-size: 14px; line-height: 20px; }
   .note-mark { font-size: 16px; }
   .button.demo-note-cta { display: inline-flex; }
-  .pill-key { font-size: 8px; line-height: 1.7; }
+  .pill-key { font-size: 10px; line-height: 1.6; text-align: center; }
   .who-section { padding: 79px 0 90px; }
   .who-heading { margin-bottom: 30px; }
   .who-heading h2 { font-size: clamp(36px, 10vw, 44px); }
