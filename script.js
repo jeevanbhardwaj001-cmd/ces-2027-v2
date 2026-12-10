@@ -87,6 +87,7 @@
     campaign: "utm_campaign"
   };
   const query = new URLSearchParams(window.location.search);
+  const canonicalPage = document.querySelector('link[rel="canonical"]');
 
   document.querySelectorAll("[data-booking-form]").forEach((bookingForm) => {
     const position = bookingForm.dataset.position || "unknown";
@@ -95,7 +96,9 @@
 
     Object.entries(trackingFields).forEach(([fieldName, queryName]) => {
       const field = bookingForm.elements[fieldName];
-      if (field) field.value = query.get(queryName) || "";
+      if (field) {
+        field.value = query.get(queryName) || (fieldName === "source" && canonicalPage ? canonicalPage.href : "");
+      }
     });
 
     bookingButton.disabled = false;
@@ -161,7 +164,7 @@
     const subject = encodeURIComponent("CES 2027 video call request");
     const body = encodeURIComponent(`Please arrange a video call. My work email is ${email}.`);
     videoCallStatus.textContent = "Your email app will open to send this request.";
-    window.location.href = `mailto:marketing@novushitech.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:jeevan.kumar@novushitech.com?subject=${subject}&body=${body}`;
   });
 
   const cesSection = document.getElementById("at-ces");
