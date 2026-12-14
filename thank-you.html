@@ -93,15 +93,20 @@
     <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" focusable="false"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
   </a>
   <script>
-    const selectedDay = new URLSearchParams(window.location.search).get("day");
+    const bookingDetails = new URLSearchParams(window.location.search);
+    const selectedDay = bookingDetails.get("day");
+    const selectedTime = bookingDetails.get("time");
     if (selectedDay && /^\d{4}-\d{2}-\d{2}$/.test(selectedDay)) {
       const day = new Date(selectedDay + "T12:00:00");
+      const timeText = selectedTime && /^\d{1,2}:\d{2} (?:AM|PM)–\d{1,2}:\d{2} (?:AM|PM)$/.test(selectedTime)
+        ? " at " + selectedTime + " Pacific Time"
+        : "";
       document.getElementById("thank-you-title").textContent =
         "Thanks, we’ve noted " + new Intl.DateTimeFormat("en-US", {
           weekday: "long",
           month: "long",
           day: "numeric"
-        }).format(day) + ".";
+        }).format(day) + timeText + ".";
     }
   </script>
 </body>

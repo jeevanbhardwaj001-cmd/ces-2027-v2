@@ -10,6 +10,46 @@
   const dateParts = Object.fromEntries(pacificParts.map((part) => [part.type, part.value]));
   const pacificDate = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
   const isPostShow = pacificDate >= "2027-01-10";
+  const boothHours = {
+    "2027-01-06": [10 * 60, 18 * 60],
+    "2027-01-07": [9 * 60, 18 * 60],
+    "2027-01-08": [9 * 60, 18 * 60],
+    "2027-01-09": [9 * 60, 18 * 60]
+  };
+
+  const formatTime = (minutes) => {
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    const period = hour < 12 ? "AM" : "PM";
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${String(minute).padStart(2, "0")} ${period}`;
+  };
+
+  const populateTimeSlots = (daySelect, timeSelect) => {
+    timeSelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = daySelect.value ? "Select a time" : "Select a day first";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    timeSelect.append(placeholder);
+
+    const hours = boothHours[daySelect.value];
+    if (!hours) {
+      timeSelect.disabled = true;
+      return;
+    }
+
+    for (let start = hours[0]; start + 30 <= hours[1]; start += 30) {
+      const end = start + 30;
+      const slot = `${formatTime(start)}–${formatTime(end)}`;
+      const option = document.createElement("option");
+      option.value = slot;
+      option.textContent = slot;
+      timeSelect.append(option);
+    }
+    timeSelect.disabled = false;
+  };
 
   document.documentElement.dataset.showState = isPostShow ? "post" : "ces";
 
@@ -32,6 +72,10 @@
     document.querySelectorAll("[data-day-select]").forEach((preferredDay) => {
       preferredDay.required = false;
       preferredDay.disabled = true;
+    });
+    document.querySelectorAll("[data-time-select]").forEach((preferredTime) => {
+      preferredTime.required = false;
+      preferredTime.disabled = true;
     });
   }
 
@@ -93,6 +137,13 @@
     const position = bookingForm.dataset.position || "unknown";
     const bookingButton = bookingForm.querySelector(".form-submit");
     const bookingStatus = bookingForm.querySelector(".form-status");
+    const dayField = bookingForm.elements.preferred_day;
+    const timeField = bookingForm.elements.preferred_time;
+
+    if (dayField && timeField) {
+      populateTimeSlots(dayField, timeField);
+      dayField.addEventListener("change", () => populateTimeSlots(dayField, timeField));
+    }
 
     Object.entries(trackingFields).forEach(([fieldName, queryName]) => {
       const field = bookingForm.elements[fieldName];
@@ -131,17 +182,21 @@
             throw new Error(result.message || "The booking request could not be saved.");
           }
 
-          const dayField = bookingForm.elements.preferred_day;
+          const preferredTime = bookingForm.elements.preferred_time;
           track("form_submit", {
             position,
             role: bookingForm.elements.role.value,
             preferred_day: dayField ? dayField.value : "",
+            preferred_time: preferredTime ? preferredTime.value : "",
             destination: "google_apps_script"
           });
 
           const destination = new URL("thank-you.html", window.location.href);
           if (dayField && dayField.value) {
             destination.searchParams.set("day", dayField.value);
+          }
+          if (preferredTime && preferredTime.value) {
+            destination.searchParams.set("time", preferredTime.value);
           }
           window.location.assign(destination.href);
         })
