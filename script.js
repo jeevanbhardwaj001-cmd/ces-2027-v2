@@ -131,7 +131,9 @@
     campaign: "utm_campaign"
   };
   const query = new URLSearchParams(window.location.search);
-  const canonicalPage = document.querySelector('link[rel="canonical"]');
+  const pageUrl = new URL(window.location.href);
+  pageUrl.search = "";
+  pageUrl.hash = "";
 
   document.querySelectorAll("[data-booking-form]").forEach((bookingForm) => {
     const position = bookingForm.dataset.position || "unknown";
@@ -148,7 +150,7 @@
     Object.entries(trackingFields).forEach(([fieldName, queryName]) => {
       const field = bookingForm.elements[fieldName];
       if (field) {
-        field.value = query.get(queryName) || (fieldName === "source" && canonicalPage ? canonicalPage.href : "");
+        field.value = query.get(queryName) || (fieldName === "source" ? pageUrl.href : "");
       }
     });
 
