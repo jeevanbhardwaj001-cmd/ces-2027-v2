@@ -82,6 +82,62 @@
   window.dataLayer = window.dataLayer || [];
   const track = (event, details) => window.dataLayer.push({ event, ...details });
 
+  let calEmbedFailed = false;
+  (function (calWindow, scriptUrl, initMethod) {
+    const queue = (target, args) => target.q.push(args);
+    const doc = calWindow.document;
+    calWindow.Cal = calWindow.Cal || function () {
+      const cal = calWindow.Cal;
+      const args = arguments;
+      if (!cal.loaded) {
+        cal.ns = {};
+        cal.q = cal.q || [];
+        const script = doc.createElement("script");
+        script.src = scriptUrl;
+        script.async = true;
+        script.onerror = () => { calEmbedFailed = true; };
+        doc.head.append(script);
+        cal.loaded = true;
+      }
+      if (args[0] === initMethod) {
+        const api = function () { queue(api, arguments); };
+        const namespace = args[1];
+        api.q = api.q || [];
+        if (typeof namespace === "string") {
+          cal.ns[namespace] = cal.ns[namespace] || api;
+          queue(cal.ns[namespace], args);
+          queue(cal, ["initNamespace", namespace]);
+        } else {
+          queue(cal, args);
+        }
+        return;
+      }
+      queue(cal, args);
+    };
+  })(window, "https://app.cal.com/embed/embed.js", "init");
+
+  window.Cal("init", "ces2027", { origin: "https://app.cal.com" });
+  window.Cal.ns.ces2027("ui", {
+    theme: "light",
+    cssVarsPerTheme: {
+      light: { "cal-brand": "#217ebe" },
+      dark: { "cal-brand": "#217ebe" }
+    },
+    hideEventTypeDetails: false,
+    layout: "month_view"
+  });
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || calEmbedFailed) return;
+    const trigger = event.target.closest("[data-cal-popup]");
+    if (!trigger) return;
+
+    event.preventDefault();
+    window.Cal.ns.ces2027("modal", {
+      calLink: trigger.dataset.calPopup,
+      config: { layout: "month_view", theme: "light" }
+    });
+  });
+
   const roleSelects = document.querySelectorAll("[data-role-select]");
   document.querySelectorAll("[data-booking-cta]").forEach((link) => {
     link.addEventListener("click", () => {
@@ -177,9 +233,7 @@
       const source = bookingForm.elements.namedItem("source");
       const medium = bookingForm.elements.namedItem("medium");
       const campaign = bookingForm.elements.namedItem("campaign");
-      if (source && (parentPageInfo.utm_source || parentPageInfo.full_url)) {
-        source.value = parentPageInfo.utm_source || parentPageInfo.full_url;
-      }
+      if (source && parentPageInfo.full_url) source.value = parentPageInfo.full_url;
       if (medium && parentPageInfo.utm_medium) medium.value = parentPageInfo.utm_medium;
       if (campaign && parentPageInfo.utm_campaign) campaign.value = parentPageInfo.utm_campaign;
     });
