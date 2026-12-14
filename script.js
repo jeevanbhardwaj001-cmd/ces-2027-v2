@@ -134,6 +134,56 @@
   const pageUrl = new URL(window.location.href);
   pageUrl.search = "";
   pageUrl.hash = "";
+  const PARENT_ORIGIN = "https://novushitech.com";
+  let parentPageInfo = {};
+  const attributionFields = {
+    landing_page: pageUrl.href,
+    page_url: pageUrl.href,
+    referrer: document.referrer,
+    utm_source: query.get("utm_source") || "",
+    utm_medium: query.get("utm_medium") || "",
+    utm_campaign: query.get("utm_campaign") || "",
+    utm_term: query.get("utm_term") || "",
+    utm_content: query.get("utm_content") || "",
+    gclid: query.get("gclid") || "",
+    fbclid: query.get("fbclid") || ""
+  };
+
+  window.addEventListener("message", (event) => {
+    if (window.parent === window || event.source !== window.parent || event.origin !== PARENT_ORIGIN) return;
+    if (!event.data || event.data.type !== "PARENT_PAGE_INFO") return;
+
+    parentPageInfo = event.data;
+    const parentFields = {
+      landing_page: parentPageInfo.landing_page,
+      page_url: parentPageInfo.full_url,
+      referrer: parentPageInfo.referrer,
+      utm_source: parentPageInfo.utm_source,
+      utm_medium: parentPageInfo.utm_medium,
+      utm_campaign: parentPageInfo.utm_campaign,
+      utm_term: parentPageInfo.utm_term,
+      utm_content: parentPageInfo.utm_content,
+      gclid: parentPageInfo.gclid,
+      fbclid: parentPageInfo.fbclid
+    };
+
+    Object.entries(parentFields).forEach(([name, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        attributionFields[name] = String(value);
+      }
+    });
+
+    document.querySelectorAll("[data-booking-form]").forEach((bookingForm) => {
+      const source = bookingForm.elements.namedItem("source");
+      const medium = bookingForm.elements.namedItem("medium");
+      const campaign = bookingForm.elements.namedItem("campaign");
+      if (source && (parentPageInfo.utm_source || parentPageInfo.full_url)) {
+        source.value = parentPageInfo.utm_source || parentPageInfo.full_url;
+      }
+      if (medium && parentPageInfo.utm_medium) medium.value = parentPageInfo.utm_medium;
+      if (campaign && parentPageInfo.utm_campaign) campaign.value = parentPageInfo.utm_campaign;
+    });
+  });
 
   document.querySelectorAll("[data-booking-form]").forEach((bookingForm) => {
     const position = bookingForm.dataset.position || "unknown";
@@ -173,9 +223,14 @@
       bookingStatus.style.color = "var(--body)";
       bookingStatus.textContent = "Sending your booking request...";
 
+      const formData = new FormData(bookingForm);
+      Object.entries(attributionFields).forEach(([name, value]) => {
+        formData.set(name, value || "");
+      });
+
       fetch(endpoint, {
         method: "POST",
-        body: new FormData(bookingForm),
+        body: formData,
         headers: { Accept: "application/json" }
       })
         .then(async (response) => {
@@ -210,6 +265,13 @@
         });
     });
   });
+
+  if (window.parent !== window) {
+    window.parent.postMessage(
+      { type: "REQUEST_PARENT_PAGE_INFO" },
+      PARENT_ORIGIN
+    );
+  }
 
   const videoCallForm = document.getElementById("video-call-form");
   const videoCallStatus = videoCallForm.querySelector(".video-call-status");
