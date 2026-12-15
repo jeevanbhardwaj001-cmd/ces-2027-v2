@@ -128,12 +128,12 @@
   });
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element) || calEmbedFailed) return;
-    const trigger = event.target.closest("[data-cal-popup]");
-    if (!trigger) return;
+    const trigger = event.target.closest("[data-cal-popup], [data-booking-cta]");
+    if (!trigger || trigger.dataset.position === "role-card") return;
 
     event.preventDefault();
     window.Cal.ns.ces2027("modal", {
-      calLink: trigger.dataset.calPopup,
+      calLink: trigger.dataset.calPopup || "novushitech/15min",
       config: { layout: "month_view", theme: "light" }
     });
   });
