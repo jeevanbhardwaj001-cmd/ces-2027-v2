@@ -1456,9 +1456,21 @@ html[data-show-state="post"] [data-ces-only] { display: none !important; }
 @media (min-width: 641px) and (max-width: 1100px) {
   /* Give the title its own row before the five metrics run out of room. */
   .stats-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 30px 6% 34px; }
-  .stats-intro { grid-column: 1 / -1; max-width: 460px; padding: 0 0 22px; }
-  .stat { padding: 16px clamp(12px, 2vw, 20px) 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
-  .stat + .stat { padding-left: clamp(12px, 2vw, 20px); border-left: 1px solid rgba(255,255,255,.18); }
+  .stats-intro { grid-column: 1 / -1; max-width: 460px; margin: 0; padding: 0 0 22px; }
+  .stat {
+    padding: 22px clamp(12px, 2vw, 20px);
+    border-left: 0;
+    border-top: 1px solid rgba(255,255,255,.18);
+  }
+  .stat:nth-of-type(3n + 2),
+  .stat:nth-of-type(3n) { padding-left: clamp(12px, 2vw, 20px); border-left: 1px solid rgba(255,255,255,.18); }
+  .stats-panel::after {
+    content: "";
+    grid-row: 3;
+    grid-column: 3;
+    border-top: 1px solid rgba(255,255,255,.18);
+    border-left: 1px solid rgba(255,255,255,.18);
+  }
   .stat-number { font-size: clamp(26px, 3.4vw, 36px); }
   .stat-label { font-size: 12.5px; }
 }
