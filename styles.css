@@ -224,7 +224,7 @@ h1, h2, h3, p { margin-top: 0; }
 .event-replay-copy h2 { margin-bottom: 13px; color: #111; font: 700 clamp(28px, 2.4vw, 36px)/1.2 var(--font-display); letter-spacing: -.025em; }
 .event-replay-copy > p:not(.event-replay-date) { margin-bottom: 15px; color: var(--body); font-size: 16px; line-height: 1.55; }
 .event-replay-image { aspect-ratio: 16 / 10; min-width: 0; margin: 0; overflow: hidden; border: 1px solid rgba(8,31,58,.08); border-radius: 12px; background: #e8edf0; box-shadow: 0 18px 45px rgba(8,31,58,.10); }
-.event-replay-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 56% center; filter: saturate(.92) contrast(.98); }
+.event-replay-image img { display: block; width: 100%; height: 100%; object-fit: fill; object-position: 56% center; filter: saturate(.92) contrast(.98); }
 .event-replay-link { margin-top: 5px; display: inline-flex; align-items: center; gap: 7px; color: #111; font-size: 14px; font-weight: 700; }
 .event-replay-link span:last-child { color: var(--lime-hover); font-size: 17px; }
 .event-replay-link:hover { color: var(--blue-deep); }
@@ -424,9 +424,11 @@ h1, h2, h3, p { margin-top: 0; }
   margin: 0;
   overflow: hidden;
   border-radius: 12px;
-  background: #080808;
+  border: 0;
+  background: #255188;
+  box-shadow: 0 18px 42px rgba(8,31,58,.10);
 }
-.brain-proof-image { display: block; width: 100%; height: auto; opacity: 0.9; aspect-ratio: 1920 / 676; object-fit: cover; object-position: center; }
+.brain-proof-image { display: block; width: 100%; height: auto; opacity: 1; aspect-ratio: 1920 / 754; object-fit: cover; object-position: center; }
 .brain-proof-caption {
   min-height: 170px;
   padding: 24px clamp(22px, 3vw, 34px);
@@ -435,10 +437,11 @@ h1, h2, h3, p { margin-top: 0; }
   align-content: center;
   align-items: start;
   gap: 10px;
+  position: relative;
   color: var(--white);
-  background: #081f3a;
+  background: #255188;
 }
-.brain-number { margin: 0; font: 700 clamp(52px, 5vw, 72px)/1 var(--font-display); letter-spacing: -.055em; white-space: nowrap; }
+.brain-number { margin: 0; font: 700 clamp(52px, 5vw, 52px)/1 var(--font-display); letter-spacing: -.055em; white-space: nowrap; }
 .brain-proof-caption > p:not(.brain-number) { max-width: 430px; margin: 0; color: rgba(255,255,255,.94); font-size: clamp(14px, 1.3vw, 17px); line-height: 1.35; }
 .brain-proof-caption > span { display: block; color: rgba(255,255,255,.72); font-size: 11px; line-height: 1.5; }
 .component-grid {
@@ -558,7 +561,7 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .brain-shell { text-align: left; }
 .architecture-actions { width: 100%; display: flex; justify-content: flex-start; align-items: center; }
-.brain-architecture-link { margin: 24px 0 0; }
+.brain-architecture-link { margin: 20px 0 0; }
 .faq-section {
   padding: 68px 0 76px;
   border-top: 1px solid rgba(33,126,190,.12);
@@ -718,13 +721,29 @@ h1, h2, h3, p { margin-top: 0; }
 .footer-products { margin-top: 25px; display: flex; flex-wrap: wrap; gap: 8px; color: rgba(255,255,255,.66); font: 9px/1.4 var(--font-mono); }
 .footer-products span { padding: 6px 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; }
 .footer-products span:hover { color: var(--white); border-color: rgba(255,255,255,.4); }
+.footer-social { margin-top: 22px; display: flex; align-items: center; gap: 10px; }
+.footer-social a {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 50%;
+  color: var(--white);
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.footer-social a:hover,
+.footer-social a:focus-visible { color: #0e5c91; background: var(--white); border-color: var(--white); transform: translateY(-2px); }
+.footer-social svg { width: 19px; height: 19px; display: block; }
 .footer-eyebrow { margin: 3px 0 18px; color: var(--white); font: 600 13px/1.4 var(--font-body); letter-spacing: .1em; }
 .footer-event-date, .footer-event-location { margin: 0 0 9px; color: rgba(255,255,255,.82); font-size: 14px; line-height: 21px; }
 .footer-event-location { color: rgba(255,255,255,.58); }
 /* Positional only — all visuals come from the global button system. */
 .footer-booking { margin-top: 17px; }
 .footer-links { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 13px; font-size: 12px; line-height: 18px; }
-.footer-links a { transition: color .2s ease; }
+.footer-links a { display: inline-flex; align-items: center; gap: 8px; transition: color .2s ease; }
+.footer-links a svg { width: 15px; height: 15px; flex: 0 0 15px; color: rgba(255,255,255,.72); }
+.footer-links a span { color: inherit; }
 .footer-links a:hover { color: var(--white); }
 .footer-links span { color: rgba(255,255,255,.45); }
 /* .button is defined later in this file, so these hide rules need the extra
